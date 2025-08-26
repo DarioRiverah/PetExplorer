@@ -1,0 +1,17 @@
+<h2>Historial de búsquedas</h2>
+
+<% if (!items || items.length === 0) { %>
+  <p class="muted">Sin búsquedas recientes.</p>
+<% } else { %>
+  <div class="card ribbon">
+    <ul style="list-style:none;padding:0;margin:0;">
+      <% items.forEach(i => { %>
+        <li style="display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+          <span class="badge paw"><%= new Date(i.created_at).toLocaleString() %></span>
+          <strong><%= i.term %></strong>
+          <a class="button ghost paw right" href="/pets?q_name=<%= encodeURIComponent(i.term) %>">Buscar de nuevo</a>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>

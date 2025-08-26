@@ -1,0 +1,59 @@
+<h2>Razas de Perros</h2>
+
+<form method="get" action="/pets" class="row">
+  <input class="input" name="q_name" placeholder="Buscar por nombre (ej. Labrador)" value="<%= filters?.q_name || '' %>"/>
+  <button class="button primary paw">Buscar</button>
+  <% if (filters?.q_name) { %>
+    <a class="button ghost paw" href="/pets">Limpiar</a>
+  <% } %>
+</form>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert error"><%= error %></div>
+<% } %>
+
+<div class="grid anim-stagger">
+  <% (animals || []).forEach(a => { %>
+    <article class="card ribbon">
+      <a href="/pets/<%= a.id %>">
+        <img class="img-thumb"
+             src="<%= a.imageUrl %>"
+             alt="<%= a.name %>"
+             loading="lazy"
+             onerror="this.src='https://placehold.co/600x400?text=Dog'">
+      </a>
+
+      <h3><a href="/pets/<%= a.id %>"><%= a.name %></a></h3>
+
+      <p class="muted">Peso: <strong><%= a.weight?.metric || '-' %> kg</strong> · Altura: <strong><%= a.height?.metric || '-' %> cm</strong></p>
+      <p class="muted">Vida: <strong><%= a.life_span || '-' %></strong></p>
+
+      <% if (a.temperament) { %>
+        <div class="chips mt-2">
+          <% a.temperament.split(',').slice(0,4).forEach(t => { %>
+            <span class="chip paw"><%= t.trim() %></span>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (user) { %>
+        <% const already = (favIds || []).includes(String(a.id)); %>
+        <% if (already) { %>
+          <form method="post" action="/favorites/remove" class="mt-2">
+            <input type="hidden" name="breed_id" value="<%= a.id %>"/>
+            <button class="button paw">✖️Quitar de favoritos</button>
+          </form>
+        <% } else { %>
+          <form method="post" action="/favorites/add" class="mt-2">
+            <input type="hidden" name="breed_id" value="<%= a.id %>"/>
+            <input type="hidden" name="breed_name" value="<%= a.name %>"/>
+            <input type="hidden" name="image_url" value="<%= a.imageUrl %>"/>
+            <button class="button fav paw">⭐ Agregar a favoritos</button>
+          </form>
+        <% } %>
+      <% } else { %>
+        <p class="muted mt-2">Inicia sesión para guardar favoritos</p>
+      <% } %>
+    </article>
+  <% }) %>
+</div>

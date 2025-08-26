@@ -1,0 +1,61 @@
+<div class="row">
+  <a href="/pets" class="button paw">⬅ Volver</a>
+</div>
+
+<div class="space"></div>
+
+<section class="card ribbon">
+  <h2><%= breed.name %></h2>
+
+  <img class="img-hero"
+       src="<%= breed.imageUrl %>"
+       alt="<%= breed.name %>"
+       onerror="this.src='https://placehold.co/900x500?text=Dog'">
+
+  <p class="muted">
+    Temperamento:
+    <% if (breed.temperament) { %>
+      <strong><%= breed.temperament %></strong>
+    <% } else { %>
+      <strong>—</strong>
+    <% } %>
+  </p>
+
+  <% if (breed.temperament) { %>
+    <div class="chips mt-2">
+      <% breed.temperament.split(',').slice(0,6).forEach(t => { %>
+        <span class="chip paw"><%= t.trim() %></span>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <p class="muted">
+    Peso: <strong><%= breed.weight?.metric || '-' %> kg</strong> ·
+    Altura: <strong><%= breed.height?.metric || '-' %> cm</strong> ·
+    Vida: <strong><%= breed.life_span || '-' %></strong>
+  </p>
+
+  <div class="space"></div>
+
+  <% if (user) { %>
+    <% if (isFav) { %>
+      <form method="post" action="/favorites/remove">
+        <input type="hidden" name="breed_id" value="<%= breed.id %>"/>
+        <button class="button paw">✖️ Quitar de favoritos</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/favorites/add">
+        <input type="hidden" name="breed_id" value="<%= breed.id %>"/>
+        <input type="hidden" name="breed_name" value="<%= breed.name %>"/>
+        <input type="hidden" name="image_url" value="<%= breed.imageUrl %>"/>
+        <button class="button primary paw">⭐ Agregar a favoritos</button>
+      </form>
+    <% } %>
+  <% } else { %>
+    <p class="muted">Inicia sesión para guardar en favoritos</p>
+  <% } %>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert error mt-2"><%= error %></div>
+  <% } %>
+</section>

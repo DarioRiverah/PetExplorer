@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pet Explorer</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="dot"></span>
+        Pet Explorer
+      </div>
+
+      <div class="row">
+        <a href="/">Inicio</a>
+        <a href="/pets">Explorar</a>
+        <a href="/favorites">Favoritos</a>
+        <a href="/history">Historial</a>
+      </div>
+
+      <div class="row right">
+        <% if (user) { %>
+          <span class="badge paw"><%= user.email %></span>
+          <form method="post" action="/auth/logout" style="display:inline">
+            <button class="button">Salir</button>
+          </form>
+        <% } else { %>
+          <a href="/auth/login" class="button ghost paw">Entrar</a>
+          <a href="/auth/signup" class="button primary paw">Registro</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <%- body %>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Hecho con 🐶 y The Dog API
+    </div>
+  </footer>
+</body>
+<script>
+  document.addEventListener('pointermove', (e) => {
+    const t = e.target.closest('button, .button');
+    if(!t) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+</script>
+
+</html>

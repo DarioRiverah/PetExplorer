@@ -1,0 +1,26 @@
+<h2>Favoritos</h2>
+
+<% if (!items || items.length === 0) { %>
+  <p class="muted">Aún no tienes favoritos.</p>
+<% } %>
+
+<div class="grid">
+  <% (items || []).forEach(f => { %>
+    <article class="card ribbon">
+      <a href="/pets/<%= f.breed_id %>">
+        <img class="img-thumb"
+             src="<%= f.image_url %>"
+             alt="<%= f.breed_name %>"
+             loading="lazy"
+             onerror="this.src='https://placehold.co/600x400?text=Dog'">
+      </a>
+
+      <h3><a href="/pets/<%= f.breed_id %>"><%= f.breed_name %></a></h3>
+
+      <form method="post" action="/favorites/remove" class="mt-2">
+        <input type="hidden" name="breed_id" value="<%= f.breed_id %>"/>
+        <button class="button paw">Quitar</button>
+      </form>
+    </article>
+  <% }) %>
+</div>
