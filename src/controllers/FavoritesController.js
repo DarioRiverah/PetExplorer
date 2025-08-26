@@ -1,39 +1,58 @@
-import { listFavorites, addFavorite, removeFavorite } from "../models/FavoriteModel.js";
+// FavoritesController.js (ESM)
+import { createClient } from "@supabase/supabase-js";
 
-export async function list(req, res) {
-  const userId = req.session.user?.id;
-  if (!userId) return res.redirect("/auth/login");
-  try {
-    const items = await listFavorites(userId);
-    res.render("favorites/list", { items });
-  } catch (e) {
-    console.error(e);
-    res.render("favorites/list", { items: [], error: "No se pudieron cargar favoritos" });
-  }
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+
+function goBack(req, res, fallback = "/pets") {
+  const back = req.get("referer") || fallback;
+  return res.redirect(back);
 }
 
 export async function add(req, res) {
-  const userId = req.session.user?.id;
-  if (!userId) return res.redirect("/auth/login");
   try {
+    if (!req.session.user) return res.redirect("/auth/login");
+
     const { breed_id, breed_name, image_url } = req.body;
-    await addFavorite({ userId, breed_id: Number(breed_id), breed_name, image_url });
-    res.redirect("back");
-  } catch (e) {
-    console.error(e);
-    res.redirect("back");
+    const user_id = req.session.user.id;
+
+    await supabase.from("favorites").upsert(
+      { user_id, breed_id: String(breed_id), breed_name, image_url },
+      { onConflict: "user_id,breed_id" }
+    );
+
+    return goBack(req, res, "/favorites");
+  } catch (err) {
+    console.error("favorites.add", err);
+    return res.redirect("/favorites");
   }
 }
 
 export async function remove(req, res) {
-  const userId = req.session.user?.id;
-  if (!userId) return res.redirect("/auth/login");
   try {
+    if (!req.session.user) return res.redirect("/auth/login");
+
     const { breed_id } = req.body;
-    await removeFavorite({ userId, breed_id: Number(breed_id) });
-    res.redirect("back");
-  } catch (e) {
-    console.error(e);
-    res.redirect("back");
+    const user_id = req.session.user.id;
+
+    await supabase.from("favorites")
+      .delete()
+      .eq("user_id", user_id)
+      .eq("breed_id", String(breed_id));
+
+    return goBack(req, res, "/favorites");
+  } catch (err) {
+    console.error("favorites.remove", err);
+    return res.redirect("/favorites");
   }
+}
+
+export async function index(req, res) {
+  if (!req.session.user) return res.redirect("/auth/login");
+  const { data: items = [] } = await supabase
+    .from("favorites")
+    .select("*")
+    .eq("user_id", req.session.user.id)
+    .order("created_at", { ascending: false });
+
+  res.render("favorites/index", { items });
 }

@@ -1,14 +1,11 @@
 import { Router } from "express";
-import { list, add, remove } from "../controllers/FavoritesController.js";
+import * as Favorites from "../controllers/FavoritesController.js";
 
-function requireAuth(req, res, next) {
-  if (!req.session.user) return res.redirect("/auth/login");
-  next();
-}
+const router = Router();
 
-const r = Router();
-r.get("/", requireAuth, list);
-r.post("/add", requireAuth, add);
-r.post("/remove", requireAuth, remove);
+router.get("/", Favorites.index);
+router.post("/add", Favorites.add);
+router.post("/remove", Favorites.remove);
 
-export default r;
+// ✅ NO crear /favorites/back
+export default router;
